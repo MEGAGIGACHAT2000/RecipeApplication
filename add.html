@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="recipes" class="bg-bg">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Добавление рецепта - Книга Рецептов</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+        <style type="text/tailwindcss">
+            @theme {
+                --color-primary: #75c97f;
+                --color-primary-dark: #3d8b46;
+                --color-accent: #aad480;
+                --color-soft: #f0f7ea;
+                --color-bg: #ffffff;
+                --color-surface: #ffffff;
+                --color-border: #e3ede0;
+                --color-text: #1c241e;
+                --color-muted: #6b786e;
+                --color-danger: #d1512e;
+
+                --font-main: "Montserrat", "sans-serif";
+            }
+        </style>
+
+        <style>
+            [data-theme="recipes"] {
+                color-scheme: light;
+                --color-base-100: #ffffff;
+                --color-base-200: #f0f7ea;
+                --color-base-300: #e3ede0;
+                --color-base-content: #1c241e;
+                --color-primary: #75c97f;
+                --color-primary-content: #162418;
+                --color-success: #75c97f;
+                --color-success-content: #162418;
+                --color-warning: #aad480;
+                --color-warning-content: #162418;
+                --color-error: #d1512e;
+                --color-error-content: #ffffff;
+
+                --radius-selector: 9999px;
+                --radius-field: 0.75rem;
+                --radius-box: 1.25rem;
+            }
+        </style>
+
+        <script type="module" src="js/add.js"></script>
+    </head>
+    <body class="min-h-screen bg-bg font-main text-text">
+        <header class="max-w-[72rem] mx-auto px-4 md:px-4 py-6 flex items-center justify-between gap-4">
+            <a class="flex items-center gap-2.5 font-bold text-xl tracking-tight text-text" href="/index.html">
+                <span class="size-8 flex items-center justify-center">
+                    <img src="assets/icon.svg" alt="Логотип" class="w-full h-full object-contain">
+                </span>
+                <span>Книга Рецептов</span>
+            </a>
+
+            <nav aria-label="Основная навигация">
+                <ul class="flex items-center gap-6 sm:gap-8">
+                    <li>
+                        <a class="text-sm font-medium text-muted hover:text-text transition-colors
+                                aria-[current=page]:text-text aria-[current=page]:font-semibold" href="index.html">
+                            Каталог
+                        </a>
+                    </li>
+                    <li>
+                        <a class="text-sm font-medium text-muted hover:text-text transition-colors flex items-center gap-1.5" href="favorites.html">
+                            Избранное
+                            <span id="favorites-count" class="badge badge-sm bg-soft text-primary-dark border-border rounded-full text-xs">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <a class="btn btn-sm sm:btn-md rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5"
+                href="add.html" aria-current="page">
+                +Добавить рецепт
+            </a>
+        </header>
+        
+        <main class="max-w-[72rem] mx-auto px-4 md:px-8 pt-4 pb-16">
+            <div id="error-box" role="alert" hidden
+                class="alert alert-error rounded-2xl border-none flex flex-col sm:flex-row
+                    items-start sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-bold">
+                        Не удалось отправить рецепт
+                    </h2>
+                    <p id="error-text" class="text-sm opacity-90">
+                        Проверьте подключение к интернету и попробуйте снова...
+                    </p>
+                </div>
+            </div>
+
+            <form id="add-recipe-form" class="bg-surface border border-border rounded-3xl p-6 md:p-8 flex flex-col gap-6">
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-text" for="name">
+                        Название блюда
+                    </label>
+                    <input id="name" name="name" type="text" required minlength="3" placeholder="Например, Classic Margherita Pizza"
+                        class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                            user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="cuisine">
+                            Кухня мира
+                        </label>
+                        <input id="cuisine" name="cuisine" type="text" required placeholder="Например, Italian"
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="difficulty">
+                            Сложность
+                        </label>
+                        <select id="difficulty" name="difficulty" required
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                            <option value="Easy">Легко</option>
+                            <option value="Medium">Среднее</option>
+                            <option value="Hard">Сложно</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="prepTimeMinutes">
+                            Подготовка (мин)
+                        </label>
+                        <input id="prepTimeMinutes" name="prepTimeMinutes" type="number" min="1" value="15" required
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+                    
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="cookTimeMinutes">
+                            Готовка (мин)
+                        </label>
+                        <input id="cookTimeMinutes" name="cookTimeMinutes" type="number" min="1" value="20" required
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+                    
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="servings">
+                            Порций
+                        </label>
+                        <input id="servings" name="servings" type="number" min="1" value="2" required
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+                    
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="caloriesPerServing">
+                            Ккал/порция
+                        </label>
+                        <input id="caloriesPerServing" name="caloriesPerServing" type="number" min="1" value="350" required
+                            class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+                    <!--теги-->
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-semibold text-text" for="tags">
+                            Теги <span class="font-normal text-muted">(через запятую)</span>
+                        </label>
+                        <input id="tags" name="tags" type="text" placeholder="Например, Italian, Cheesy, Comfort Food"
+                        class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    </div>
+
+                    <!--тип приема пищи-->
+                    <div class="flex flex-col gap-2">
+                        <span class="text-sm font-semibold text-text">Тип приёма пищи</span>
+                        <div class="flex flex-wrap gap-4 mt-1">
+                            <label class="flex items-center gap-2 text-sm text-text cursor-pointer">
+                                <input type="checkbox" name="mealType" value="Breakfast" class="checkbox checkbox-sm checkbox-primary rounded-md"> Завтрак
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-text cursor-pointer">
+                                <input type="checkbox" name="mealType" value="Lunch" class="checkbox checkbox-sm checkbox-primary rounded-md"> Обед
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-text cursor-pointer">
+                                <input type="checkbox" name="mealType" value="Dinner" class="checkbox checkbox-sm checkbox-primary rounded-md"> Ужин
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-text cursor-pointer">
+                                <input type="checkbox" name="mealType" value="Snack" class="checkbox checkbox-sm checkbox-primary rounded-md"> Перекус
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-text" for="image">
+                        Ссылка на фото (необязательно)
+                    </label>
+                    <input id="image" name="image" type="url" placeholder="https://cdn.dummyjson.com/recipe-images/1.webp"
+                        class="h-11 px-4 rounded-xl bg-bg border border-border text-sm text-text
+                                user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-text" for="ingredients">
+                        Ингредиенты <span class="font-normal text-muted">(каждый с новой строки)</span>
+                    </label>
+                    <textarea id="ingredients" name="ingredients" rows="4" required
+                        placeholder="Pizza dough&#10;Tomato sauce&#10;Fresh mozzarella cheese"
+                        class="p-4 rounded-xl bg-bg border border-border text-sm text-text leading-relaxed
+                            user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"></textarea>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-text" for="instructions">
+                        Шаги приготовления <span class="font-normal text-muted">(каждый с новой строки)</span>
+                    </label>
+                    <textarea id="instructions" name="instructions" rows="4" required
+                        placeholder="Preheat the oven to 200°C.&#10;Roll out dough and add toppings.&#10;Bake for 15 minutes."
+                        class="p-4 rounded-xl bg-bg border border-border text-sm text-text leading-relaxed
+                            user-invalid:border-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <a href="index.html" class="btn rounded-full bg-soft text-text border-none hover:bg-border px-6">
+                        Отмена
+                    </a>
+                    <!--кнопка предпросмотра-->
+                    <button id="preview-btn" type="button" class="btn rounded-full bg-soft text-text border border-border hover:border-accent px-6">
+                        Предпросмотр
+                    </button>
+                    <button id="submit-btn" type="submit" class="btn rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-7
+                            disabled:opacity-60 disabled:cursor-not-allowed">
+                        Опубликовать рецепт
+                    </button>
+                </div>
+            </form>
+
+            <section id="success-box" role="status" hidden
+                class="mt-8 bg-soft/70 border border-accent rounded-3xl p-6 md:p-8 flex flex-col gap-6">
+                <div>
+                    <!-- ДОБАВЛЕН id="success-tag" -->
+                    <span id="success-tag" class="inline-block px-3 py-1 rounded-full bg-primary text-text text-xs font-semibold mb-2">
+                        POST /recipes/add • 201 Created
+                    </span>
+                    <!-- ДОБАВЛЕН id="success-title" -->
+                    <h2 id="success-title" class="text-xl font-bold text-text">
+                        Рецепт успешно добавлен (ID: <span id="created-id"></span>)
+                    </h2>
+                    <!-- ДОБАВЛЕН id="success-desc" -->
+                    <p id="success-desc" class="mt-1 text-sm text-muted">
+                        Сервер DummyJSON вернул созданный объект с присвоенным номером. Так карточка будет выглядеть в каталоге:
+                    </p>
+                </div>
+                <div id="created-preview" class="max-w-sm"></div>
+            </section>
+        </main>
+    </body>
+</html>
