@@ -72,9 +72,11 @@
                         </a>
                     </li>
                     <li>
-                        <a class="text-sm font-medium text-muted hover:text-text transition-colors flex items-center gap-1.5" href="favorites.html">
+                        <a class="text-sm font-medium text-muted hover:text-text transition-colors flex items-center
+                            gap-1.5" href="favorites.html">
                             Избранное
-                            <span id="favorites-count" class="badge badge-sm bg-soft text-primary-dark border-border rounded-full text-xs">0</span>
+                            <span id="favorites-count" hidden class="badge badge-sm bg-primary text-text border-none
+                                rounded-full text-xs">0</span>
                         </a>
                     </li>
                 </ul>
@@ -178,7 +180,7 @@
             <section id="recipes-grid" aria-label="Список рецептов" hidden
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             </section>
-
+            <!--пагинация-->
             <nav id="pagination" aria-label="Навигация по страинцам католога" hidden
                 class="mt-8 flex items-center justify-center gap-3">
                 <button id="prev-btn" type="button"

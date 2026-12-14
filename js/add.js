@@ -85,13 +85,10 @@ document.getElementById("ingredients").addEventListener("input", (e) => e.target
 document.getElementById("instructions").addEventListener("input", (e) => e.target.setCustomValidity(""));
 
 //предпросмотр
-//предпросмотр
 previewBtn.addEventListener("click", () => {
+    const previewRecipe = buildRecipeFromForm();
     //стандартная валидность формы и кастомная валидация
     if (!form.reportValidity()) return;
-
-    const previewRecipe = buildRecipeFromForm();
-
     //добавление недостающих для отрисовки поля
     const previewCardData = {
         rating: 5.0,
@@ -105,22 +102,22 @@ previewBtn.addEventListener("click", () => {
     successTitle.textContent = "Предварительный просмотр карточки";
     successDesc.textContent = "Так карточка будет выглядеть в каталоге (ещё не отправлено).";
 
-    // Очищаем предыдущий предпросмотр
+    //очищаем предыдущий предпросмотр
     createdPreview.replaceChildren();
     
-    // 1. Добавляем карточку
+    //добавляем карточку
     const card = createRecipeCard(previewCardData);
-    // Убираем ссылку с карточки, чтобы при клике не переходить на несуществующую страницу
+    //убираем ссылку с карточки, чтобы при клике не переходить на несуществующую страницу
     const link = card.querySelector('a');
     if (link) link.removeAttribute('href'); 
     
     createdPreview.append(card);
 
-    // 2. Добавляем блок с ингредиентами и инструкциями (для наглядности)
+    //добавляем блок с ингредиентами и инструкциями (для наглядности)
     const detailsBlock = document.createElement("div");
     detailsBlock.className = "mt-6 bg-surface border border-border rounded-2xl p-6 flex flex-col gap-4";
     
-    // Ингредиенты
+    //ингредиенты
     const ingTitle = document.createElement("h3");
     ingTitle.className = "font-bold text-primary-dark";
     ingTitle.textContent = "Ингредиенты:";
@@ -133,7 +130,7 @@ previewBtn.addEventListener("click", () => {
         ingList.append(li);
     });
 
-    // Инструкции
+    //инструкции
     const instTitle = document.createElement("h3");
     instTitle.className = "font-bold text-primary-dark mt-2";
     instTitle.textContent = "Шаги приготовления:";
@@ -148,7 +145,7 @@ previewBtn.addEventListener("click", () => {
 
     detailsBlock.append(ingTitle, ingList, instTitle, instList);
     
-    // Делаем контейнер предпросмотра чуть шире, чтобы влезло всё
+    //делаем контейнер предпросмотра чуть шире, чтобы влезло всё
     createdPreview.classList.remove("max-w-sm");
     createdPreview.classList.add("max-w-2xl", "w-full");
 
@@ -167,7 +164,6 @@ form.addEventListener("submit", async (event) => {
 
     const newRecipe = buildRecipeFromForm();
 
-    //повторная проверка перед отправкой (на случай если submit вызван программно)
     if (!form.reportValidity()) return;
 
     submitBtn.disabled = true;

@@ -1,5 +1,6 @@
 import { getRecipeById } from "./api.js";
-import { renderRecipeDetails } from "./render.js";
+import { renderRecipeDetails, updateFavoriteBadge } from "./render.js";
+import { isFavorite, toggleFavorite } from "./storage.js";
 
 const loader = document.getElementById("loader");
 const errorBox = document.getElementById("error-box");
@@ -7,12 +8,13 @@ const errorTitle = document.getElementById("error-title");
 const errorText = document.getElementById("error-text");
 const retryBtn = document.getElementById("retry-btn");
 const recipeContent = document.getElementById("recipe-content");
-//получение кнопки "В избранное"
+const ingredientsList = document.getElementById("ingredients-list");
 const favoriteBtn = document.getElementById("favorite-btn");
 
 const params = new URLSearchParams(window.location.search);
 const recipeId = params.get("id");
 
+//показ ошибок
 function showError(title, message, canRetry = true) {
     errorTitle.textContent = title;
     errorText.textContent = message;
@@ -20,57 +22,27 @@ function showError(title, message, canRetry = true) {
     errorBox.hidden = false;
 }
 
-//ключ для хранения массива id в localStorage
-const FAVORITE_KEY = "fovoriteRecipes";
-
-//функция для получения массива избранных id из хранилища
-function getFavorites() {
-    const raw = localStorage.getItem(FAVORITE_KEY);
-    return raw ? JSON.parse(raw) : [];
-}
-
-//функцяи сохранения массива id в хранилище
-function saveFavorites(ids) {
-    localStorage.setItem(FAVORITE_KEY, JSON.stringify(ids));
-}
-
 //функция обновления внешнего вида кнопки
 function updateFavoriteButton() {
-    if(!favoriteBtn || !recipeId) return;
-    
-    const numericId = Number(recipeId);
-    const favorites = getFavorites();
-    const isFavorite = favorites.includes(numericId);
-
-    if (isFavorite) {
-        favoriteBtn.textContent = "★ В избранном";
-        favoriteBtn.setAttribute("aria-pressed", "true");
-        favoriteBtn.classList.remove("bg-surface", "border-border", "hover:border-accent");
-        favoriteBtn.classList.add("bg-primary", "border-primary");
-    } else {
-        favoriteBtn.textContent = "☆ В избранное";
-        favoriteBtn.setAttribute("aria-pressed", "false");
-        favoriteBtn.classList.remove("bg-primary", "border-primary");
-        favoriteBtn.classList.add("bg-surface", "border-border", "hover:border-accent");
-    }
+    const active = isFavorite(recipeId);
+    favoriteBtn.setAttribute("aria-pressed", String(active));
+    favoriteBtn.textContent = active ? "★ В избранном" : "☆ В избранное";
+    favoriteBtn.className = active
+        ? "px-4 py-2 rounded-full text-sm font-semibold border border-primary bg-primary text-text transition-colors cursor-pointer"
+        : "px-4 py-2 rounded-full text-sm font-semibold border border-border bg-surface text-text hover:border-accent transition-colors cursor-pointer";
 }
 
 //обработчик клика по кнопке
 if (favoriteBtn) {
     favoriteBtn.addEventListener("click", () => {
-        const numericId = Number(recipeId);
-        let favorites = getFavorites();
-
-        if (favorites.includes(numericId)) {
-            favorites = favorites.filter((id) => id !== numericId);
-        } else {
-            favorites.push(numericId);
-        }
-        saveFavorites(favorites);
+        if (!recipeId) return;
+        toggleFavorite(recipeId);
         updateFavoriteButton();
+        updateFavoriteBadge();
     });
 }
 
+//загрузка рецепта
 async function loadRecipe() {
     loader.hidden = false;
     errorBox.hidden = true;
@@ -90,6 +62,7 @@ async function loadRecipe() {
         const recipe = await getRecipeById(recipeId);
         renderRecipeDetails(recipe);
         recipeContent.hidden = false;
+        updateFavoriteButton();
     } catch (error) {
         console.error("Ошибка при загрузке рецепта: ", error);
 
@@ -107,14 +80,10 @@ async function loadRecipe() {
     }
 }
 
+//обработчик повтора
 retryBtn.addEventListener("click", loadRecipe);
 
-loadRecipe();
-updateFavoriteButton();
-
-//интерактивный список
-const ingredientsList = document.getElementById("ingredients-list");
-
+//отметка ингредиентов как выполненные
 if (ingredientsList) {
     ingredientsList.addEventListener("click", (event) => {
         const item = event.target.closest("li");
@@ -134,3 +103,7 @@ if (ingredientsList) {
         }
     });
 }
+
+updateFavoriteButton();
+updateFavoriteBadge();
+loadRecipe();

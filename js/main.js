@@ -1,5 +1,6 @@
 import { getRecipes, getRecipesByTag, getTags, searchRecipes } from "./api.js";
-import { renderRecipes, renderTags, renderDifficultyFilter } from "./render.js";
+import { renderRecipes, renderTags, renderDifficultyFilter, updateCardFavoriteButton, updateFavoriteBadge } from "./render.js";
+import { toggleFavorite, saveCatologFilters, getCatalogFilters } from "./storage.js";
 
 const searchInput = document.getElementById("search-input");
 const tagsList = document.getElementById("tags-list");
@@ -18,14 +19,24 @@ const prevBtn = document.getElementById("prev-btn");
 const nextBtn = document.getElementById("next-btn");
 const pageInfo = document.getElementById("page-info");
 
+const savedFilters = getCatalogFilters();
+
 const state = {
-    query: "",
-    tag: "",
-    difficulty: "",
+    query: savedFilters.query || "",
+    tag: savedFilters.tag || "",
+    difficulty: savedFilters.difficulty || "",
     limit: 9,
     skip: 0,
     total: 0,
 };
+
+function syncFiltersToStorage() {
+    saveCatologFilters({
+        query: state.query,
+        tag: state.tag,
+        difficulty: state.difficulty,
+    });
+}
 
 let availableTags = [];
 let currentRecipes = [];
@@ -42,13 +53,13 @@ function debounce(fn, delay = 400) {
 
 async function loadTags() {
     try {
-        console.log("[Main] Загрузка тегов...");
+        console.log("Загрузка тегов...");
         const tags = await getTags();
         availableTags = tags.slice(0, 10);
         renderTags(tagsList, availableTags, state.tag);
         console.log("[Main] Теги загружены");
     } catch (error) {
-        console.warn("[Main] Не удалось загрузить список тегов:", error);
+        console.warn("Не удалось загрузить список тегов:", error);
     }
 }
 
@@ -74,13 +85,13 @@ function renderCurrentRecipes() {
 }
 
 function renderPagination() {
-    const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
-    const currentPage = Math.floor(state.skip / state.limit) + 1;
+    const totalPages = Math.max(1, Math.ceil(state.total / state.limit)); //расчет страниц
+    const currentPage = Math.floor(state.skip / state.limit) + 1; //текущая страница
 
     pageInfo.textContent = `Страница ${currentPage} из ${totalPages}`;
-    prevBtn.disabled = state.skip <= 0;
-    nextBtn.disabled = state.skip + state.limit >= state.total;
-    pagination.hidden = state.total === 0;
+    prevBtn.disabled = state.skip <= 0; //назад
+    nextBtn.disabled = state.skip + state.limit >= state.total; //вперед
+    pagination.hidden = state.total === 0 || totalPages <= 1;
 }
 
 async function loadRecipes() {
@@ -100,7 +111,7 @@ async function loadRecipes() {
             data = await getRecipes(state.limit, state.skip, {});
         }
 
-        console.log("[Main] Данные от сервера:", data);
+        console.log("Данные от сервера:", data);
 
         currentRecipes = data.recipes || [];
         state.total = data.total ?? 0;
@@ -108,11 +119,15 @@ async function loadRecipes() {
         renderCurrentRecipes();
         renderPagination();
     } catch (error) {
-        console.error("[Main] Ошибка при загрузке рецептов:", error);
-        errorText.textContent = error.message;
+        console.error("Ошибка при загрузке рецептов:", error);
+        if (error.name === "TimeoutError") {
+            errorText.textContent =
+                "Сервер слишком долго не отвечает. Проверьте соединение и попробуйте снова.";
+        } else {
+            errorText.textContent = error.message;
+        }
         errorBox.hidden = false;
     } finally {
-        console.log("[Main] Скрываем лоадер");
         loader.hidden = true;
     }
 }
@@ -123,6 +138,7 @@ const handleSearch = debounce(() => {
     state.difficulty = "";
     state.skip = 0;
 
+    syncFiltersToStorage();
     renderTags(tagsList, availableTags, state.tag);
     renderDifficultyFilter(difficultyList, state.difficulty);
     loadRecipes();
@@ -140,6 +156,7 @@ tagsList.addEventListener("click", (event) => {
     state.skip = 0;
     searchInput.value = "";
 
+    syncFiltersToStorage();
     renderTags(tagsList, availableTags, state.tag);
     renderDifficultyFilter(difficultyList, state.difficulty);
     loadRecipes();
@@ -150,6 +167,8 @@ difficultyList.addEventListener("click", (event) => {
     if (!button) return;
 
     state.difficulty = button.dataset.difficulty;
+    
+    syncFiltersToStorage();
     renderDifficultyFilter(difficultyList, state.difficulty);
     renderCurrentRecipes();
 });
@@ -158,12 +177,14 @@ prevBtn.addEventListener("click", () => {
     if (state.skip <= 0) return;
     state.skip = Math.max(0, state.skip - state.limit);
     loadRecipes();
+    window.scrollTo({top: 0, behavior: "smooth"});
 });
 
 nextBtn.addEventListener("click", () => {
     if (state.skip + state.limit >= state.total) return;
     state.skip += state.limit;
     loadRecipes();
+    window.scrollTo({top: 0, behavior: "smooth"});
 });
 
 resetBtn.addEventListener("click", () => {
@@ -173,6 +194,7 @@ resetBtn.addEventListener("click", () => {
     state.skip = 0;
     searchInput.value = "";
 
+    syncFiltersToStorage();
     renderTags(tagsList, availableTags, state.tag);
     renderDifficultyFilter(difficultyList, state.difficulty);
     loadRecipes();
@@ -180,11 +202,35 @@ resetBtn.addEventListener("click", () => {
 
 retryBtn.addEventListener("click", loadRecipes);
 
+recipesGrid.addEventListener("click", (event) => {
+    const favBtn = event.target.closest("[data-favorite-id]");
+    if (!favBtn) {
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const id = Number(favBtn.dataset.favoriteId);
+    const isNowFavorite = toggleFavorite(id);
+    updateCardFavoriteButton(favBtn, isNowFavorite);
+    updateFavoriteBadge(); 
+});
+
+window.addEventListener("storage", (event) => {
+    if (event.key === "favoriteRecipes" || event.key === null) {
+        renderCurrentRecipes();
+        updateFavoriteBadge();
+    }
+});
+
+retryBtn.addEventListener("click", loadRecipes);
+
+searchInput.value = state.query;
 try {
     renderDifficultyFilter(difficultyList, state.difficulty);
 } catch (e) {
-    console.error("[Main] Ошибка при инициализации фильтра сложности: ", e);
+    console.error("Ошибка при инициализации фильтра сложности: ", e);
 }
 
+updateFavoriteBadge();
 loadTags();
 loadRecipes();

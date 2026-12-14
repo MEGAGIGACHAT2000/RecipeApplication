@@ -71,9 +71,11 @@
                         </a>
                     </li>
                     <li>
-                        <a class="text-sm font-medium text-muted hover:text-text transition-colors flex items-center gap-1.5" href="favorites.html">
+                        <a class="text-sm font-medium text-muted hover:text-text transition-colors flex items-center
+                            gap-1.5" href="favorites.html">
                             Избранное
-                            <span id="favorites-count" class="badge badge-sm bg-soft text-primary-dark border-border rounded-full text-xs">0</span>
+                            <span id="favorites-count" hidden class="badge badge-sm bg-primary text-text border-none
+                                rounded-full text-xs">0</span>
                         </a>
                     </li>
                 </ul>
@@ -259,6 +261,17 @@
                     </p>
                 </div>
                 <div id="created-preview" class="max-w-sm"></div>
+            </section>
+            <section id="session-section" hidden class="mt-10 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-4">
+                    <h2 class="text-xl font-bold text-text">
+                        Добавлено за сеанс:
+                        <span id="session-count">0</span>
+                    </h2>
+                </div>
+                <div id="session-grid"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
             </section>
         </main>
     </body>

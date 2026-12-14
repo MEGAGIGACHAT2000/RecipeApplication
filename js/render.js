@@ -1,3 +1,5 @@
+import { isFavorite, getFavoriteIds } from "./storage.js";
+
 function getDifficultClasses(difficulty) {
     switch (difficulty) {
         case "Easy":
@@ -25,7 +27,7 @@ function createMetricItem(value, label) {
     item.className = "flex flex-col items-center text-center";
 
     const valEl = document.createElement("span");
-    valEl.className = "flex-bold font-bold text-text";
+    valEl.className = "font-bold font-bold text-text";
     valEl.textContent = value;
 
     const labelEl = document.createElement("span");
@@ -36,6 +38,7 @@ function createMetricItem(value, label) {
     return item;
 }
 
+//создание карточки рецепта
 export function createRecipeCard(recipe) {
     const article = document.createElement("article");
     article.className =
@@ -44,14 +47,21 @@ export function createRecipeCard(recipe) {
     const topBlock = document.createElement("div");
 
     const imageWrap = document.createElement("div");
-    imageWrap.className = "aspect-4/3 mb-4 overflow-hidden rounded-2xl bg-soft";
+    imageWrap.className = "relative aspect-4/3 mb-4 overflow-hidden rounded-2xl bg-soft";
 
     const img = document.createElement("img");
     img.src = recipe.image;
     img.alt = recipe.name;
     img.loading = "lazy";
-    img.className = "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105";
-    imageWrap.append(img);
+    img.className =
+        "w-full h-full object-cover transition-transform duration-300 group-hover:scale-103";
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.dataset.favoriteId = String(recipe.id);
+    favBtn.setAttribute("aria-label", `Добавить "${recipe.name}" в избранное`);
+    updateCardFavoriteButton(favBtn, isFavorite(recipe.id));
+
+    imageWrap.append(img, favBtn);
 
     const title = document.createElement("h2");
     title.className = "text-lg font-bold leading-snug text-text group-hover:text-primary-dark transition-colors";
@@ -75,7 +85,10 @@ export function createRecipeCard(recipe) {
     metrics.append(
         createMetricItem(`${totalMinutes}`, "минут"),
         createMetricItem(`${recipe.caloriesPerServing || 0}`, "ккал"),
-        createMetricItem(`★ ${(recipe.rating || 5.0).toFixed(1)}`, "рейтинг")
+        createMetricItem(
+            `★ ${(recipe.rating || 5.0).toFixed(1)}`,
+            `рейтинг (${recipe.reviewCount ?? 0})`
+        )
     );
 
     const tagsRow = document.createElement("div");
@@ -107,6 +120,7 @@ export function createRecipeCard(recipe) {
     return article;
 }
 
+//отображение рецептов
 export function renderRecipes(container, recipes) {
     container.replaceChildren();
 
@@ -115,6 +129,7 @@ export function renderRecipes(container, recipes) {
     });
 }
 
+//отображение тегов
 export function renderTags(container, tags, activeTag = "") {
     container.replaceChildren();
 
@@ -140,7 +155,7 @@ export function renderTags(container, tags, activeTag = "") {
 //отрисовка фильтра сложности
 export function renderDifficultyFilter(container, activeDifficulty) {
     const items = [
-        { label: "Все", value: "" },
+        { label: "Любая сложность", value: "" },
         { label: "Легко", value: "Easy" },
         { label: "Среднее", value: "Medium" },
         { label: "Сложно", value: "Hard" },
@@ -165,6 +180,7 @@ export function renderDifficultyFilter(container, activeDifficulty) {
     });
 }
 
+//детали рецепта
 export function renderRecipeDetails(recipe) {
     document.title = `${recipe.name} - Книга Рецептов`;
 
@@ -184,7 +200,10 @@ export function renderRecipeDetails(recipe) {
 
     metricsEl.replaceChildren(
         createMetricItem(`${totalMinutes}`, "минут"),
-        createMetricItem(`${recipe.caloriesPerServing}`, `ккал (${totalCalories})`),
+        createMetricItem(
+            `${recipe.caloriesPerServing}`,
+            `ккал (${totalCalories} всего)`
+        ),
         createMetricItem(`${recipe.servings}`, "порций"),
         createMetricItem(`${recipe.instructions.length}`, "шагов"),
     );
@@ -260,4 +279,22 @@ export function renderRecipeDetails(recipe) {
         li.append(stepNum, stepText);
         instructionsList.append(li);
     });
+}
+
+//обновление карточки избранного рецепта
+export function updateCardFavoriteButton(button, active) {
+    button.setAttribute("aria-pressed", String(active));
+    button.textContent = active ? "★" : "☆";
+    button.className = active
+        ? "absolute top-2 right-2 z-10 flex items-center justify-center size-9 rounded-full text-lg border border-primary bg-primary text-text transition-colors cursor-pointer"
+        : "absolute top-2 right-2 z-10 flex items-center justify-center size-9 rounded-full text-lg border border-border bg-surface text-text hover:border-accent transition-colors cursor-pointer";
+}
+
+//обновление счетчика избранного
+export function updateFavoriteBadge() {
+    const badge = document.getElementById("favorites-count");
+    if (!badge) return;
+    const count = getFavoriteIds().length;
+    badge.textContent = count;
+    badge.hidden = count === 0;
 }
