@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="recipes" class="bg-bg">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Добавление рецепта - Книга Рецептов</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+        <style type="text/tailwindcss">
+            @theme {
+                --color-primary: #75c97f;
+                --color-primary-dark: #3d8b46;
+                --color-accent: #aad480;
+                --color-soft: #f0f7ea;
+                --color-bg: #ffffff;
+                --color-surface: #ffffff;
+                --color-border: #e3ede0;
+                --color-text: #1c241e;
+                --color-muted: #6b786e;
+                --color-danger: #d1512e;
+
+                --font-main: "Montserrat", "sans-serif";
+            }
+        </style>
+
+        <style>
+            [data-theme="recipes"] {
+                color-scheme: light;
+                --color-base-100: #ffffff;
+                --color-base-200: #f0f7ea;
+                --color-base-300: #e3ede0;
+                --color-base-content: #1c241e;
+                --color-primary: #75c97f;
+                --color-primary-content: #162418;
+                --color-success: #75c97f;
+                --color-success-content: #162418;
+                --color-warning: #aad480;
+                --color-warning-content: #162418;
+                --color-error: #d1512e;
+                --color-error-content: #ffffff;
+
+                --radius-selector: 9999px;
+                --radius-field: 0.75rem;
+                --radius-box: 1.25rem;
+            }
+        </style>
+
+        <script type="module" src="js/favorites.js"></script>
+    </head>
+    <body class="min-h-screen bg-bg font-main text-text">
+        <header class="max-w-[72rem] mx-auto px-4 md:px-4 py-6 flex items-center justify-between gap-4">
+            <a class="flex items-center gap-2.5 font-bold text-xl tracking-tight text-text" href="/index.html">
+                <span class="size-8 flex items-center justify-center">
+                    <img src="assets/icon.svg" alt="Логотип" class="w-full h-full object-contain">
+                </span>
+                <span>Книга Рецептов</span>
+            </a>
+            <nav aria-label="Основная навигация">
+                <ul class="flex items-center gap-6 sm:gap-8">
+                    <li>
+                        <a class="text-sm font-medium text-muted hover:text-text transition-colors
+                            aria-[current=page]:text-text aria-[current=page]:font-semibold" href="index.html">
+                            Каталог
+                        </a>
+                    </li>
+                    <li>
+                        <a class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-text transition-colors
+                            aria-[current=page]:text-text aria-[current=page]:font-semibold" href="favorites.html"
+                            aria-current="page">
+                            <span>Избранное</span>
+                            <span id="favorites-count" hidden
+                                class="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary text-text">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <a class="btn btn-sm sm:btn-md rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5"
+                href="add.html">
+                + Добавить рецепт
+            </a>
+        </header>
+        <main class="max-w-[72rem] mx-auto px-4 md:px-8 pt-6 pb-16">
+            <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-text">
+                        Избранные рецепты
+                    </h1>
+                    <p id="favorites-subtitle" class="mt-2 text-sm md:text-base text-muted">
+                        Сохраненные блюда из вашей личной подборки
+                    </p>
+                </div>
+                <div id="favorites-controls" hidden class="flex flex-wrap items-center gap-3">
+                    <label class="sr-only" for="sort-select">
+                        Сортировка рецептов
+                    </label>
+                    <select id="sort-select"
+                        class="h-10 px-4 rounded-full bg-surface border border-border text-sm text-text
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer">
+                        <option value="default">По пордяку добавления</option>
+                        <option value="time-asc">Сначала быстрые</option>
+                        <option value="calories-asc">Менее калорийные</option>
+                        <option value="rating-desc">По рейтингу</option>
+                    </select>
+                    <button id="clear-favorites-btn" type="button"
+                        class="btn btn-sm h-10 rounded-full bg-soft text-danger border-none hover:bg-danger/15 px-4">
+                        Очистить избранное
+                    </button>
+                </div>
+            </header>
+            <section id="loader" aria-label="Загрузка избранных рецептов" hidden
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-surface border border-border rounded-3xl p-4 flex flex-col gap-4">
+                    <div class="skeleton w-full aspect-4/3 rounded-2xl bg-soft"></div>
+                    <div class="skeleton h-6 w-3/4 rounded-lg bg-soft"></div>
+                    <div class="skeleton h-10 w-full rounded-xl bg-soft"></div>
+                    <div class="flex gap-2">
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                    </div>
+                </div>
+                <div class="bg-surface border border-border rounded-3xl p-4 flex flex-col gap-4">
+                    <div class="skeleton w-full aspect-4/3 rounded-2xl bg-soft"></div>
+                    <div class="skeleton h-6 w-3/4 rounded-lg bg-soft"></div>
+                    <div class="skeleton h-10 w-full rounded-xl bg-soft"></div>
+                    <div class="flex gap-2">
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                    </div>
+                </div>
+                <div class="bg-surface border border-border rounded-3xl p-4 flex flex-col gap-4">
+                    <div class="skeleton w-full aspect-4/3 rounded-2xl bg-soft"></div>
+                    <div class="skeleton h-6 w-3/4 rounded-lg bg-soft"></div>
+                    <div class="skeleton h-10 w-full rounded-xl bg-soft"></div>
+                    <div class="flex gap-2">
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                        <div class="skeleton h-6 w-20 rounded-full bg-soft"></div>
+                    </div>
+                </div>
+            </section>
+            <div id="error-box" role="alert" hidden
+                class="alert alert-error rounded-2xl border-none flex flex-col sm:flex-row items-start
+                    sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-bold">Не удалось загрузить избранные рецепты</h2>
+                    <p id="error-text" class="text-sm opacity-90">Проверьте подключение к интернету и попробуйте снова.</p>
+                </div>
+                <button id="retry-btn" type="button"
+                    class="btn btn-sm rounded-full bg-white text-text border-none hover:bg-soft">
+                    Повторить попытку
+                </button>
+            </div>
+            <div id="empty-box" role="status" hidden
+                class="bg-soft/70 border border-border rounded-3xl p-10 text-center flex flex-col items-center gap-3">
+                <h2 class="text-lg font-bold text-text">
+                    В избранном пока нет рецептов
+                </h2>
+                <p class="text-sm text-muted max-w-md">
+                    Нажмите на звездочку на карточке любого блюда в каталоге, чтобы сохранить его сюда.
+                </p>
+                <a href="index.html"
+                    class="btn btn-sm rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5 mt-1">
+                    Перейти в каталог
+                </a>
+            </div>
+            <section id="recipes-grid" aria-label="Список избранных рецептов" hidden
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+        </main>
+    </body>
+</html>
