@@ -222,8 +222,6 @@ window.addEventListener("storage", (event) => {
     }
 });
 
-retryBtn.addEventListener("click", loadRecipes);
-
 searchInput.value = state.query;
 try {
     renderDifficultyFilter(difficultyList, state.difficulty);

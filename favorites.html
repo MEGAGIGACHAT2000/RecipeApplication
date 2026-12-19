@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Добавление рецепта - Книга Рецептов</title>
+        <title>Избранное - Книга Рецептов</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +102,7 @@
                     <select id="sort-select"
                         class="h-10 px-4 rounded-full bg-surface border border-border text-sm text-text
                             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer">
-                        <option value="default">По пордяку добавления</option>
+                        <option value="default">По порядку добавления</option>
                         <option value="time-asc">Сначала быстрые</option>
                         <option value="calories-asc">Менее калорийные</option>
                         <option value="rating-desc">По рейтингу</option>
@@ -113,6 +113,43 @@
                     </button>
                 </div>
             </header>
+            <!--Группа кнопок фильтрации по сложности-->
+            <div id="difficulty-list" role="group" aria-label="Фильтр по сложности"
+                hidden class="mb-6 flex flex-wrap items-center gap-2">
+                <button type="button" data-difficulty=""
+                    class="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-text border border-primary cursor-pointer transition-colors">
+                    Любая сложность
+                </button>
+                <button type="button" data-difficulty="Easy"
+                    class="px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-muted border border-border hover:border-accent hover:text-text cursor-pointer transition-colors">
+                    Easy (Легко)
+                </button>
+                <button type="button" data-difficulty="Medium"
+                    class="px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-muted border border-border hover:border-accent hover:text-text cursor-pointer transition-colors">
+                    Medium (Среднее)
+                </button>
+                <button type="button" data-difficulty="Hard"
+                    class="px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-muted border border-border hover:border-accent hover:text-text cursor-pointer transition-colors">
+                    Hard (Сложно)
+                </button>
+            </div>
+            <!--Панель сводной статистики по подборке-->
+            <section id="favorites-stats" aria-label="Сводная статистика подборки"
+                hidden class="mb-6 bg-soft border border-border rounded-3xl px-6 py-5
+                grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="flex flex-col items-center text-center gap-0.5">
+                    <span id="stat-total" class="text-2xl font-bold text-text">0</span>
+                    <span class="text-xs text-muted">рецептов в подборке</span>
+                </div>
+                <div class="flex flex-col items-center text-center gap-0.5">
+                    <span id="stat-avg-time" class="text-2xl font-bold text-text">0 мин</span>
+                    <span class="text-xs text-muted">среднее время</span>
+                </div>
+                <div class="flex flex-col items-center text-center gap-0.5">
+                    <span id="stat-avg-calories" class="text-2xl font-bold text-text">0 ккал</span>
+                    <span class="text-xs text-muted">средняя калорийность</span>
+                </div>
+            </section>
             <section id="loader" aria-label="Загрузка избранных рецептов" hidden
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div class="bg-surface border border-border rounded-3xl p-4 flex flex-col gap-4">
@@ -167,6 +204,20 @@
                     class="btn btn-sm rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5 mt-1">
                     Перейти в каталог
                 </a>
+            </div>
+            <!--заглушка, если нет рецептов выбранной сложности-->
+            <div id="filter-empty-box" role="status" hidden
+                class="bg-soft/70 border border-border rounded-3xl p-10 text-center flex flex-col items-center gap-3">
+                <h2 class="text-lg font-bold text-text">
+                    В избранном нет рецептов выбранной сложности
+                </h2>
+                <p class="text-sm text-muted max-w-md">
+                    Попробуйте выбрать другой уровень сложности или сбросить фильтр.
+                </p>
+                <button id="reset-filter-btn" type="button"
+                    class="btn btn-sm rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5 mt-1">
+                    Сбросить фильтр
+                </button>
             </div>
             <section id="recipes-grid" aria-label="Список избранных рецептов" hidden
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>

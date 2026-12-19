@@ -285,6 +285,11 @@ export function renderRecipeDetails(recipe) {
 export function updateCardFavoriteButton(button, active) {
     button.setAttribute("aria-pressed", String(active));
     button.textContent = active ? "★" : "☆";
+    const cardName = button.closest("article")?.querySelector("h2")?.textContent || "рецепт";
+    button.setAttribute(
+        "aria-label",
+        active ? `Удалить "${cardName}" из избранного` : `Добавить "${cardName}" в избранное`
+    );
     button.className = active
         ? "absolute top-2 right-2 z-10 flex items-center justify-center size-9 rounded-full text-lg border border-primary bg-primary text-text transition-colors cursor-pointer"
         : "absolute top-2 right-2 z-10 flex items-center justify-center size-9 rounded-full text-lg border border-border bg-surface text-text hover:border-accent transition-colors cursor-pointer";

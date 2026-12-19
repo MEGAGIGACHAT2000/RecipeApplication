@@ -4,11 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Каталог рецептов</title>
-
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-
         <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
@@ -28,7 +26,6 @@
                 --font-main: "Montserrat", "sans-serif";
             }
         </style>
-
         <style>
             [data-theme="recipes"] {
                 color-scheme: light;
@@ -61,7 +58,6 @@
                 </span>
                 <span>Книга Рецептов</span>
             </a>
-
             <nav aria-label="Основная навигация">
                 <ul class="flex items-center gap-6 sm:gap-8">
                     <li>
@@ -81,13 +77,11 @@
                     </li>
                 </ul>
             </nav>
-
             <a class="btn btn-sm sm:btn-md rounded-full bg-primary hover:bg-accent text-text font-semibold border-none px-5"
                 href="add.html">
                 +Добавить рецепт
             </a>
         </header>
-
         <main class="max-w-[72rem] mx-auto px-4 md:px-8 pt-6 pb-16">
             <header class="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -99,22 +93,20 @@
                     </p>
                 </div>
             </header>
-
             <section aria-label="Поиск и фильтры" class="mb-8 flex flex-col gap-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <label class="sr-only" for="search-input">
                         Поиск рецептов
                     </label>
-                    <input id="search-input" type="search" placeholder="Поиск по названию, например Pasta или Chiken..."
+                    <input id="search-input" type="search" placeholder="Поиск по названию, например Pasta или Chicken..."
                         class="w-full sm:w-96 h-11 px-4 rounded-full bg-surface border border-border text-sm text-text
                             placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2
                             focus-visible:outline-primary">
                 </div>
                 <div id="tags-list" role="group" aria-label="Фильтр по тегам" class="flex flex-wrap items-center gap-2"></div>
-                <div id="difficulty-list" role="group" aria-label="Филтр по сложности"
+                <div id="difficulty-list" role="group" aria-label="Фильтр по сложности"
                     class="flex flex-wrap items-center gap-2"></div>
             </section>
-            
             <section id="loader" aria-label="Загрузка рецептов"
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div class="bg-surface border border-border rounded-3xl p-4 flex flex-col gap-4">
@@ -145,7 +137,6 @@
                     </div>
                 </div>
             </section>
-
             <div id="error-box" role="alert" hidden
                 class="alert alert-error rounded-2xl border-none flex flex-col sm:flex-row
                     items-start sm:items-center justify-between gap-4">
@@ -162,7 +153,6 @@
                     </button>
                 </div>
             </div>
-
             <div id="empty-box" role="status" hidden
                 class="bg-soft/70 border border-border rounded-3xl p-10 text-center flex flex-col items-center gap-3">
                 <h2 class="text-lg font-bold text-text">
@@ -176,12 +166,10 @@
                     Сбросить фильтры
                 </button>
             </div>
-
             <section id="recipes-grid" aria-label="Список рецептов" hidden
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             </section>
-            <!--пагинация-->
-            <nav id="pagination" aria-label="Навигация по страинцам католога" hidden
+            <nav id="pagination" aria-label="Навигация по страницам каталога" hidden
                 class="mt-8 flex items-center justify-center gap-3">
                 <button id="prev-btn" type="button"
                     class="btn btn-sm rounded-full bg-surface text-text border border-border hover:border-accent
